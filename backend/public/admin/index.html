@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UniRide Admin</title>
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <!-- Login (password + emailed 2FA code) -->
+  <section id="login" class="center hidden">
+    <form id="loginForm" class="card narrow">
+      <div class="brand"><img src="/static/brand/university-logo.png" alt="Punjab Tianjin University of Technology logo" /><div><h1>UniRide <span>Admin</span></h1><p class="muted uni">Punjab Tianjin University of Technology</p></div></div>
+      <p class="muted">Sign in with your admin account. A one-time code will be sent to your email.</p>
+      <label>Email <input name="email" type="email" required autocomplete="username" /></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+      <button type="submit">Continue</button>
+      <p class="error" id="loginError"></p>
+      <p class="credit">Final Year Project · Punjab Tianjin University of Technology<br />Developed by <b>Shahzad Taj</b> (24-ST-001)</p>
+    </form>
+    <form id="otpForm" class="card narrow hidden">
+      <h1>Two-factor check</h1>
+      <p class="muted" id="otpHint">Enter the 6-digit code sent to your email.</p>
+      <label>Code <input name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" /></label>
+      <button type="submit">Verify</button>
+      <p class="error" id="otpError"></p>
+    </form>
+  </section>
+
+  <!-- Console -->
+  <section id="console" class="hidden">
+    <header class="topbar">
+      <span class="brand small"><img src="/static/brand/university-logo.png" alt="PTUT logo" /><strong>UniRide Admin · PTUT</strong></span>
+      <nav id="tabs">
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="drivers">Driver approvals <b id="badgeDrivers"></b></button>
+        <button data-tab="reports">Reports <b id="badgeReports"></b></button>
+        <button data-tab="sos">SOS <b id="badgeSos" class="red"></b></button>
+        <button data-tab="users">Users</button>
+        <button data-tab="rides">Rides</button>
+        <button data-tab="audit">Audit log</button>
+      </nav>
+      <span id="me" class="muted"></span><span id="superTag" class="tag amber hidden">Super admin</span>
+      <button id="logout" class="ghost">Log out</button>
+    </header>
+
+    <main>
+      <div id="sosBanner" class="banner hidden"></div>
+
+      <div data-panel="dashboard">
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div data-panel="drivers" class="hidden">
+        <h2>Pending driver applications</h2>
+        <div id="driversList" class="list"></div>
+      </div>
+
+      <div data-panel="reports" class="hidden">
+        <h2>Reports
+          <select id="reportStatus"><option value="open">Open</option><option value="actioned">Actioned</option><option value="dismissed">Dismissed</option><option value="all">All</option></select>
+        </h2>
+        <div id="reportsList" class="list"></div>
+      </div>
+
+      <div data-panel="sos" class="hidden">
+        <h2>SOS incidents
+          <select id="sosStatus"><option value="active">Active</option><option value="resolved">Resolved</option><option value="false_alarm">False alarm</option><option value="all">All</option></select>
+        </h2>
+        <div id="sosList" class="list"></div>
+      </div>
+
+      <div data-panel="users" class="hidden">
+        <h2>Users</h2>
+        <form id="userSearch" class="row"><input name="q" placeholder="Search name or email" /><button>Search</button></form>
+        <table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Rating</th><th>Status</th><th>Late cancels (30d)</th><th></th></tr></thead><tbody id="usersBody"></tbody></table>
+      </div>
+
+      <div data-panel="rides" class="hidden">
+        <h2>Rides
+          <select id="rideStatus"><option value="">Open & in progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+        </h2>
+        <table class="table"><thead><tr><th>Departure</th><th>Driver</th><th>From</th><th>To</th><th>Seats</th><th>Km</th><th>Status</th></tr></thead><tbody id="ridesBody"></tbody></table>
+      </div>
+
+      <div data-panel="audit" class="hidden">
+        <h2>Audit log <input id="auditFilter" placeholder="filter by action, e.g. moderation" /></h2>
+        <table class="table"><thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table>
+      </div>
+      <footer><p class="credit">Final Year Project · Punjab Tianjin University of Technology<br />Developed by <b>Shahzad Taj</b> (24-ST-001)</p></footer>
+    </main>
+  </section>
+
+  <dialog id="docDialog"><img id="docImg" alt="Document" /><iframe id="docPdf" title="Document"></iframe><form method="dialog"><button>Close</button></form></dialog>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/admin/app.js"></script>
+</body>
+</html>

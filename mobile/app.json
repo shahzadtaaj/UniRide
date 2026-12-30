@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "UniRide",
+    "slug": "uniride",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.uniride.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "UniRide uses your location to find rides near you, share live trips and send SOS alerts."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.uniride.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "UniRide uses your location to find rides near you, share live trips and send SOS alerts."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "UniRide needs your photos to upload your licence, student ID and vehicle picture.",
+          "cameraPermission": "UniRide uses the camera to photograph your licence, student ID and vehicle."
+        }
+      ]
+    ]
+  }
+}

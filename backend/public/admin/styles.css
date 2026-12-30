@@ -1,0 +1,66 @@
+:root {
+  --bg: #f5f7fb;
+  --card: #fff;
+  --text: #1c2333;
+  --muted: #6b7489;
+  --line: #e3e7ef;
+  --primary: #1f6feb;
+  --green: #1a7f37;
+  --red: #cf222e;
+  --amber: #b76e00;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+.hidden { display: none !important; }
+.center { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.narrow { width: 100%; max-width: 380px; display: grid; gap: 12px; }
+h1 { margin: 0; font-size: 22px; }
+h1 span { color: var(--primary); }
+h2 { display: flex; gap: 12px; align-items: center; font-size: 18px; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer; }
+button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+button.green { background: var(--green); border-color: var(--green); }
+button.red { background: var(--red); border-color: var(--red); }
+button.amber { background: var(--amber); border-color: var(--amber); }
+button:disabled { opacity: 0.5; cursor: default; }
+.muted { color: var(--muted); }
+.error { color: var(--red); min-height: 1em; margin: 0; }
+.topbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.topbar nav button { background: transparent; color: var(--text); border-color: transparent; }
+.topbar nav button.active { background: #e8f0fe; color: var(--primary); }
+.topbar nav b { background: var(--primary); color: #fff; border-radius: 10px; padding: 0 6px; font-size: 12px; }
+.topbar nav b:empty { display: none; }
+.topbar nav b.red { background: var(--red); }
+main { padding: 16px; max-width: 1200px; margin: 0 auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.stat b { display: block; font-size: 28px; }
+.list { display: grid; gap: 12px; }
+.item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; }
+.item .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.item.sos { border-color: var(--red); border-width: 2px; }
+.row { display: flex; gap: 8px; margin-bottom: 12px; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #eef1f6; font-size: 12px; }
+.tag.red { background: #ffebe9; color: var(--red); }
+.tag.green { background: #dafbe1; color: var(--green); }
+.tag.amber { background: #fff1d6; color: var(--amber); }
+.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: block; overflow-x: auto; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { background: #fafbfd; font-weight: 600; white-space: nowrap; }
+.banner { background: var(--red); color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 600; cursor: pointer; }
+dialog { border: none; border-radius: 12px; max-width: 90vw; max-height: 90vh; padding: 12px; }
+dialog img { max-width: 80vw; max-height: 75vh; display: block; }
+dialog iframe { width: 80vw; height: 75vh; border: 0; }
+dialog form { text-align: right; margin-top: 8px; }
+pre { margin: 0; white-space: pre-wrap; font-size: 12px; color: var(--muted); }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 56px; height: 56px; object-fit: contain; }
+.brand.small img { width: 32px; height: 32px; }
+.brand .uni { margin: 0; font-size: 13px; }
+.credit { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+footer { margin-top: 32px; }
