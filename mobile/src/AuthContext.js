@@ -4,6 +4,9 @@ import { connectSocket, disconnectSocket } from './socket';
 
 const AuthContext = createContext(null);
 
+// The hosted API sleeps when idle and can take up to a minute to answer the first request.
+const WAKE_UP_MS = 60000;
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -11,7 +14,7 @@ export function AuthProvider({ children }) {
   const [mode, setMode] = useState('rider');
 
   const refreshUser = useCallback(async () => {
-    const { user: me } = await api('/api/users/me');
+    const { user: me } = await api('/api/users/me', { timeoutMs: WAKE_UP_MS });
     setUser(me);
     return me;
   }, []);
@@ -28,7 +31,7 @@ export function AuthProvider({ children }) {
           connectSocket();
         }
       } catch {
-        await clearTokens();
+        // api() already clears the session on 401. Keep it when the server is only unreachable.
       } finally {
         setLoading(false);
       }
@@ -42,8 +45,8 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const login = async (email, password) => startSession(await api('/api/auth/login', { method: 'POST', body: { email, password } }));
-  const register = async (form) => startSession(await api('/api/auth/register', { method: 'POST', body: form }));
+  const login = async (email, password) => startSession(await api('/api/auth/login', { method: 'POST', body: { email, password }, timeoutMs: WAKE_UP_MS }));
+  const register = async (form) => startSession(await api('/api/auth/register', { method: 'POST', body: form, timeoutMs: WAKE_UP_MS }));
 
   const logout = async () => {
     try {

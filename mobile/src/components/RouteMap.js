@@ -1,42 +1,36 @@
-import { useEffect, useRef } from 'react';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import { useCallback, useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { API_URL } from '../config';
 import { colors, radius } from '../theme';
+import { MAP_HTML, renderScript, toMapData } from './leafletMap';
 
-const toLatLng = ([lng, lat]) => ({ latitude: lat, longitude: lng });
+// baseUrl gives map tile requests a Referer header, which OpenStreetMap requires.
+const SOURCE = { html: MAP_HTML, baseUrl: API_URL };
 
 /**
+ * OpenStreetMap view that needs no API key.
  * route: [[lng, lat], ...]; markers: [{ coord: [lng, lat], title, color }]; car: [lng, lat]
  */
-export default function RouteMap({ route = [], markers = [], car, height = 220, follow = false, style }) {
+export default function RouteMap({ route, markers, car, height = 220, follow = false, style }) {
   const ref = useRef(null);
-  const points = route.map(toLatLng);
+  const script = renderScript(toMapData({ route, markers, car, follow, colors }));
 
-  useEffect(() => {
-    const all = [...points, ...markers.map((m) => toLatLng(m.coord)), ...(car ? [toLatLng(car)] : [])];
-    if (!ref.current || !all.length) return;
-    const t = setTimeout(() => ref.current?.fitToCoordinates(all, { edgePadding: { top: 40, right: 40, bottom: 40, left: 40 }, animated: false }), 300);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route.length, markers.length]);
+  const draw = useCallback(() => ref.current?.injectJavaScript(script), [script]);
+  useEffect(draw, [draw]);
 
-  useEffect(() => {
-    if (follow && car && ref.current) ref.current.animateCamera({ center: toLatLng(car) }, { duration: 500 });
-  }, [follow, car]);
-
-  const initial = points[0] || (car ? toLatLng(car) : { latitude: 31.5204, longitude: 74.3587 });
   return (
-    <MapView
-      ref={ref}
-      style={[{ height, borderRadius: radius, overflow: 'hidden' }, style]}
-      initialRegion={{ ...initial, latitudeDelta: 0.15, longitudeDelta: 0.15 }}
-      showsUserLocation
-      toolbarEnabled={false}
-    >
-      {points.length > 1 ? <Polyline coordinates={points} strokeColor={colors.primary} strokeWidth={5} /> : null}
-      {markers.map((m, i) => (
-        <Marker key={`${i}-${m.title}`} coordinate={toLatLng(m.coord)} title={m.title} pinColor={m.color || colors.primary} />
-      ))}
-      {car ? <Marker coordinate={toLatLng(car)} title="Car" pinColor={colors.green} /> : null}
-    </MapView>
+    <View style={[{ height, borderRadius: radius, overflow: 'hidden' }, style]}>
+      <WebView
+        ref={ref}
+        source={SOURCE}
+        originWhitelist={['*']}
+        onLoadEnd={draw}
+        nestedScrollEnabled
+        setSupportMultipleWindows={false}
+        // Opacity below 1 avoids an Android crash when a screen with a WebView is animated away.
+        style={{ flex: 1, opacity: 0.99 }}
+      />
+    </View>
   );
 }

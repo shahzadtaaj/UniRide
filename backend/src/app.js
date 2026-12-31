@@ -19,6 +19,7 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
         imgSrc: ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org', 'https://unpkg.com'],
         connectSrc: ["'self'", 'ws:', 'wss:'],
+        frameSrc: ["'self'", 'blob:'], // PDF licences open in an iframe in the admin console
         upgradeInsecureRequests: env.isProd ? [] : null, // allow plain HTTP on a LAN IP during development
       },
     },

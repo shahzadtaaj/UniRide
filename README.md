@@ -16,7 +16,7 @@ UniRide is a carpooling network for verified students only. Drivers post their d
 
 | Part | Tech | Folder |
 |---|---|---|
-| Mobile app (riders & drivers) | React Native, Expo SDK 58, React Navigation, react-native-maps, socket.io-client | [mobile/](mobile/) |
+| Mobile app (riders & drivers) | React Native, Expo SDK 58, React Navigation, Leaflet/OpenStreetMap in react-native-webview, socket.io-client | [mobile/](mobile/) |
 | Backend API + real-time | Node.js, Express, **MongoDB (Mongoose)**, Socket.IO | [backend/](backend/) |
 | Admin web console | Plain HTML/JS, served by the backend at `/admin` | [backend/public/admin/](backend/public/admin/) |
 | Live-trip page for family | Leaflet + OpenStreetMap, served at `/share/<token>` | [backend/public/share/](backend/public/share/) |
@@ -77,6 +77,7 @@ Everything works with only a MongoDB URL:
 ### Tests
 ```bash
 cd backend && npm test      # unit tests: route matching geometry, fare engine, gender filter
+cd mobile && npm test       # unit tests: map data and script escaping
 ```
 
 ---
