@@ -10,18 +10,30 @@ import { emitAck } from '../socket';
 import { colors } from '../theme';
 import { Button, Muted } from './ui';
 
+const GPS_WAIT_MS = 5000;
+const MAX_LOCATION_AGE_MS = 30 * 60000;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms, null));
+
+/** Best location available within a few seconds, or {} so that the alert is never blocked. */
 async function getCoords() {
-  const { status } = await Location.requestForegroundPermissionsAsync();
-  if (status !== 'granted') throw new Error('Location permission is needed to send your location');
-  const last = await Location.getLastKnownPositionAsync();
-  const pos = last && Date.now() - last.timestamp < 60000 ? last : await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-  return { lng: pos.coords.longitude, lat: pos.coords.latitude };
+  try {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') return {};
+    const last = await Location.getLastKnownPositionAsync({ maxAge: MAX_LOCATION_AGE_MS });
+    const isFresh = last && Date.now() - last.timestamp < 60000;
+    const current = isFresh ? last : await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null), wait(GPS_WAIT_MS)]);
+    const pos = current || last;
+    return pos ? { lng: pos.coords.longitude, lat: pos.coords.latitude } : {};
+  } catch {
+    return {};
+  }
 }
 
 export default function SosButton({ offerId, compact }) {
   const [incident, setIncident] = useState(null);
   const [seconds, setSeconds] = useState(10);
   const [sending, setSending] = useState(false);
+  const [tracking, setTracking] = useState(true);
   const watcher = useRef(null);
 
   useEffect(() => {
@@ -46,7 +58,16 @@ export default function SosButton({ offerId, compact }) {
     const age = Math.floor((Date.now() - new Date(inc.createdAt).getTime()) / 1000);
     setSeconds(Math.max(0, 10 - age));
     stopTracking();
-    watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 0 }, async (pos) => {
+    try {
+      watcher.current = await watchLocation(inc);
+      setTracking(true);
+    } catch {
+      setTracking(false);
+    }
+  }
+
+  function watchLocation(inc) {
+    return Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 0 }, async (pos) => {
       const p = { lng: pos.coords.longitude, lat: pos.coords.latitude };
       const r = await emitAck('sos:location', p);
       if (!r.ok) api(`/api/sos/${inc.id}/location`, { method: 'POST', body: p }).catch(() => {});
@@ -102,7 +123,11 @@ export default function SosButton({ offerId, compact }) {
         <View style={{ flex: 1, backgroundColor: '#000a', justifyContent: 'center', padding: 24 }}>
           <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 20, gap: 12 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: colors.red }}>🚨 SOS sent</Text>
-            <Text style={{ fontSize: 15, color: colors.text }}>Your emergency contacts and the UniRide safety team have your live location. It updates every 5 seconds.</Text>
+            <Text style={{ fontSize: 15, color: colors.text }}>
+              {tracking
+                ? 'Your emergency contacts and the UniRide safety team have been alerted. Your location updates every 5 seconds.'
+                : 'Your emergency contacts and the UniRide safety team have been alerted, but your live location is off. Turn on GPS and tell them where you are.'}
+            </Text>
             <Muted>In immediate danger call 15 (Police) or 1122 (Rescue).</Muted>
             {seconds > 0 ? <Button variant="ghost" title={`Cancel – false alarm (${seconds}s)`} onPress={() => finish('cancel')} /> : null}
             <Button variant="success" title="I am safe now" onPress={() => finish('resolve')} />

@@ -40,8 +40,8 @@ router.post(
   '/sos',
   ah(async (req, res) => {
     const { lng, lat } = req.body;
-    if (!isValidLngLat(lng, lat)) throw badRequest('Location is required for SOS');
-    const coords = [Number(lng), Number(lat)];
+    // An alert without a location still goes out: contacts and admins must know at once.
+    const coords = isValidLngLat(lng, lat) ? [Number(lng), Number(lat)] : null;
 
     // Attach the active trip (offerId given, or the user's in-progress ride)
     let offer = req.body.offerId ? await RideOffer.findById(req.body.offerId).populate('driver') : null;
@@ -54,7 +54,7 @@ router.post(
 
     const existing = await SosIncident.findOne({ user: req.user._id, status: 'active' });
     const incident = existing || new SosIncident({ user: req.user._id, offer: offer?._id });
-    incident.locations.push({ coordinates: coords, at: new Date() });
+    if (coords) incident.locations.push({ coordinates: coords, at: new Date() });
 
     const v = offer?.driver?.driver?.vehicle;
     const tripInfo = offer ? ` Trip: ${offer.origin.address.split(',')[0]} → ${offer.destination.address.split(',')[0]}. Driver: ${offer.driver.name}${v ? `, ${v.color || ''} ${v.make} ${v.model}, plate ${v.plate}` : ''}.` : '';
@@ -64,7 +64,7 @@ router.post(
       await ShareLink.create({ tokenHash: sha256(token), offer: offer._id, createdBy: req.user._id, recipientName: 'SOS', expiresAt: new Date(Date.now() + 12 * 3600e3) });
       shareUrl = ` Live: ${env.publicUrl}/share/${token}`;
     }
-    const text = `SOS from ${req.user.name} (UniRide). Location: ${mapsLink(coords)}.${tripInfo}${shareUrl}`;
+    const text = `SOS from ${req.user.name} (UniRide). Location: ${coords ? mapsLink(coords) : 'not available yet'}.${tripInfo}${shareUrl}`;
 
     if (!existing) {
       const contacts = req.user.emergencyContacts || [];
